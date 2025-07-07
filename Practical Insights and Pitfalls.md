@@ -1,4 +1,4 @@
-# 4 Things About Clean Architecture Even Experts Are Missing
+# Frontend Clean Architecture: Practical Insights and Pitfalls
 
 ## 1. Implementation is an UML Diagram
 
