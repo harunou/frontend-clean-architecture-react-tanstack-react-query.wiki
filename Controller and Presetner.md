@@ -373,6 +373,55 @@ entities, and selectors or by creating new ones.
 
 ## Q&A
 
+### Why does architecture use separate controller and presenter units instead of a single ViewModel object or similar?
+
+In frontend clean architecture, controllers and presenters are preferred over a
+single ViewModel object or similar for several reasons:
+
+- _Separation of Concerns and Explicit Boundaries (CQS Principle):_
+  Controllers handle user interactions and event logic, while presenters focus
+  on preparing data for display. This clear division, rooted in the Command
+  Query Separation (CQS) principle, ensures that commands (controller: actions,
+  mutations) and queries (presenter: data, selectors) are handled by distinct
+  units. As a result, responsibilities do not mix, boundaries between the view
+  and application core are well-defined, and controllers do not rely on
+  presenter properties. This leads to more maintainable, testable, and
+  predictable code.
+- _Flexibility:_ Controllers and presenters can evolve separately. For
+  example, complex data mapping can be moved to the presenter, while new user
+  actions can be added to the controller, without affecting each other or the view.
+- _Avoiding Overloaded Objects:_ A ViewModel often becomes a catch-all for
+  both data and behavior, which can lead to bloated, hard-to-maintain objects.
+  Controllers and presenters keep logic focused and lightweight.
+
+This approach aligns with the principles of clean architecture and CQS, ensuring
+that each unit has a single responsibility and that the system remains adaptable
+and robust as requirements change.
+
+```tsx
+export const Order: FC<OrderProps> = (props) => {
+  // <---
+  // presenter unit: provides queries to the core
+  const presenter = usePresenter();
+
+  // --->
+  // controller unit: sends commands to the core
+  const controller = useController();
+
+  // view unit
+  return (
+    <div style={{ padding: "5px" }}>
+      <button onClick={controller.deleteOrderButtonClicked}>
+        Delete Order
+      </button>
+      {presenter.itemIds.map((itemId) => (
+        <OrderItem key={itemId} itemId={itemId} />
+      ))}
+    </div>
+  );
+};
+```
+
 ### How to test the presenter and controller?
 
 The presenter and controller units can be tested through unit integration tests
